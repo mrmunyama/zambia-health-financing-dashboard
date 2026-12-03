@@ -24,4 +24,20 @@ indicators <- c(
 
 # --- Fetch ---
 
+##Under 5 mortality
+url <- paste0("https://ghoapi.azureedge.net/api/", indicators["u5mr"])
+response <- fromJSON(url)
+u5mr_all <- response$value
+u5mr_zambia <- filter(u5mr_all,
+                      SpatialDim == "ZMB",
+                      Dim1 == "SEX_BTSX",
+                      Dim3 == "WEALTHQUINTILE_TOTL")
+
+u5mr_sadc <- filter(u5mr_all,
+                    SpatialDim %in% countries,
+                    Dim1 == "SEX_BTSX",
+                    Dim3 == "WEALTHQUINTILE_TOTL")
+
+
+
 # --- Save ---
