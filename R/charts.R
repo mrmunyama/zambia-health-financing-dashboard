@@ -49,27 +49,46 @@ geom_text(data = others_end,
           aes(x = year, y = value, label = iso3),
           colour = "grey40", size = 3, hjust = 0, nudge_x = 0.3)
 
-ends <- filter(u5mr, year == max(year))
 
-ggplot() +
-  geom_line(data = others,
-            aes(x = year, y = value, group = iso3),
-            colour = "grey75") +
-  geom_line(data = zambia,
-            aes(x = year, y = value),
-            colour = "#1b6ca8", linewidth = 1.2) +
-  geom_text_repel(data = ends,
-                  aes(x = year, y = value, label = iso3,
-                      colour = iso3 == "ZMB"),
-                  size = 3, direction = "y", hjust = 0, nudge_x = 0.5,
-                  segment.colour = "grey80",
-                  max.overlaps = Inf) +
-  scale_colour_manual(values = c("TRUE" = "#1b6ca8", "FALSE" = "grey40"),
-                      guide = "none") +
-  scale_x_continuous(limits = c(2000, 2027),
-                     breaks = seq(2000, 2025, by = 5)) +
-  labs(title    = "Under-five mortality, 2000–2024",
-       subtitle = "Zambia (blue) compared with eight SADC countries (grey)",
-       x        = "Year",
-       y        = "Deaths per 1,000 live births") +
-  theme_minimal()
+# Function: line chart of one indicator, Zambia highlighted against eight peers
+highlight_chart <- function(data, ind, title, y_label) {
+  
+  d      <- filter(data, indicator == ind)
+  others <- filter(d, iso3 != "ZMB")
+  zambia <- filter(d, iso3 == "ZMB")
+  ends   <- filter(group_by(d, iso3), year == max(year))
+  
+  ggplot() +
+    geom_line(data = others,
+              aes(x = year, y = value, group = iso3),
+              colour = "grey75") +
+    geom_line(data = zambia,
+              aes(x = year, y = value),
+              colour = "#1b6ca8", linewidth = 1.2) +
+    geom_text_repel(data = ends,
+                    aes(x = year, y = value, label = iso3,
+                        colour = iso3 == "ZMB"),
+                    size = 3, direction = "y", hjust = 0, nudge_x = 0.5,
+                    segment.colour = "grey80",
+                    max.overlaps = Inf) +
+    scale_colour_manual(values = c("TRUE" = "#1b6ca8", "FALSE" = "grey40"),
+                        guide = "none") +
+    scale_x_continuous(limits = c(2000, max(d$year) + 3),
+                       breaks = seq(2000, 2025, by = 5)) +
+    labs(title    = title,
+         subtitle = "Zambia (blue) compared with eight SADC countries (grey)",
+         x        = "Year",
+         y        = y_label) +
+    theme_minimal()
+}
+
+
+highlight_chart(who,
+                ind     = "mmr",
+                title   = "Maternal mortality, 2000–2023",
+                y_label = "Maternal deaths per 100,000 live births")
+
+highlight_chart(who,
+                ind     = "mmr",
+                title   = "Maternal mortality, 2000–2023",
+                y_label = "Maternal deaths per 100,000 live births")
