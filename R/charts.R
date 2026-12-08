@@ -110,3 +110,8 @@ highlight_chart(who,
                 title   = "Stunting, 2000–2024",
                 y_label = "% of children under five who are stunted")
 
+
+filter(who, iso3 == "ZMB",
+       indicator %in% c("hiv_prev", "dtp3", "stunting", "mmr"),
+       year %in% c(2000, 2023, 2024, 2025))
+
