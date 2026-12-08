@@ -88,7 +88,25 @@ highlight_chart(who,
                 title   = "Maternal mortality, 2000–2023",
                 y_label = "Maternal deaths per 100,000 live births")
 
+
 highlight_chart(who,
                 ind     = "mmr",
                 title   = "Maternal mortality, 2000–2023",
                 y_label = "Maternal deaths per 100,000 live births")
+
+highlight_chart(who,
+                ind     = "hiv_prev",
+                title   = "HIV Prevalence, 2000–2025",
+                y_label = "% of adults aged 15–49 living with HIV")
+
+highlight_chart(who,
+                ind     = "dtp3",
+                title   = "DTP3 immunisation, 2000–2025",
+                y_label = "% of one-year-olds who received three doses")
+
+
+highlight_chart(who,
+                ind     = "stunting",
+                title   = "Stunting, 2000–2024",
+                y_label = "% of children under five who are stunted")
+
