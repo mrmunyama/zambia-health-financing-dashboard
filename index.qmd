@@ -1,0 +1,215 @@
+---
+title: "Zambia's health gains and donor dependence"
+author: "Chipo Ngandu Munyama"
+format:
+  dashboard:
+    theme: cosmo
+    nav-buttons:
+      - icon: github
+        href: https://github.com/mrmunyama/zambia-health-financing-dashboard
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+library(ggrepel)
+source("R/functions.R")
+who <- read_csv("data/clean/who_sadc_health_long.csv", show_col_types = FALSE)
+```
+
+# Overview
+
+## Row {height=30%}
+
+```{r}
+#| content: valuebox
+#| title: "Under-five mortality, 2024"
+list(icon = "heart-pulse", color = "primary",
+     value = paste(zmb_latest(who, "u5mr"), "per 1,000"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Maternal mortality, 2023"
+list(icon = "hospital", color = "primary",
+     value = paste(zmb_latest(who, "mmr"), "per 100,000"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Adult HIV prevalence, 2025"
+list(icon = "virus", color = "primary",
+     value = paste0(zmb_latest(who, "hiv_prev", 1), "%"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Health spending from external sources, 2023"
+list(icon = "cash-coin", color = "warning",
+     value = paste0(zmb_latest(who, "ext_share"), "%"))
+```
+
+## Row
+
+```{r}
+#| title: How exposed was each health system before the 2025 funding cuts?
+bar_latest(who, "ext_share",
+           title   = "External funding as a share of health spending",
+           x_label = "% of current health expenditure from external sources")
+```
+
+::: {.card title="What this dashboard asks"}
+Since 2000, Zambia has made major gains in child survival, maternal health and HIV. This dashboard asks two questions:
+
+1. **How much has Zambia improved compared with its neighbours?**
+2. **How reliant was its health system on external donor funding when the 2025 cuts arrived?**
+
+In 2023, external sources funded **48%** of Zambia's health spending, the third-highest share among the nine countries compared. The data predate the 2025 reductions in donor funding, so the dashboard shows exposure, not the effect of the cuts.
+
+Countries: Zambia, Malawi, Zimbabwe, Mozambique, Tanzania, Angola, Botswana, Namibia and South Africa. Source: WHO Global Health Observatory.
+:::
+
+# Outcomes
+
+## Row {.tabset}
+
+::: {.card title="Under-five mortality"}
+```{r}
+highlight_chart(who, "u5mr", "Under-five mortality",
+                "Deaths per 1,000 live births")
+```
+Zambia's under-five mortality rate fell from about 152 to 48 deaths per 1,000 live births between 2000 and 2024, a reduction of 68%. It now sits in the middle of the regional group, almost level with Malawi and Angola. Most countries converged over the period, while Zimbabwe's rate has risen since around 2018. These are modelled estimates from the UN Inter-agency Group for Child Mortality Estimation and carry uncertainty ranges. *The sharp rise for Malawi in 2001 appears in the official UN IGME estimates; its cause is not documented in this analysis.*
+:::
+
+::: {.card title="Maternal mortality"}
+```{r}
+highlight_chart(who, "mmr", "Maternal mortality",
+                "Maternal deaths per 100,000 live births")
+```
+Zambia's maternal mortality ratio fell from about 340 to about 86 deaths per 100,000 live births between 2000 and 2023, a reduction of roughly 75%, despite a temporary rise in the estimates that peaked at about 406 in 2009. Zambia now has one of the lowest ratios in the group. Maternal mortality estimates are modelled and carry wide uncertainty ranges, so individual years should be interpreted with caution.
+:::
+
+::: {.card title="HIV prevalence"}
+```{r}
+highlight_chart(who, "hiv_prev", "Adult HIV prevalence",
+                "% of adults aged 15–49 living with HIV")
+```
+Adult HIV prevalence in Zambia fell from 15% in 2000 to 8.5% in 2025, placing it in the middle of the regional group, well below South Africa and Botswana. Because prevalence reflects both new infections and survival on treatment, this decline cannot be read as a measure of prevention success alone.
+:::
+
+::: {.card title="DTP3 immunisation"}
+```{r}
+highlight_chart(who, "dtp3", "DTP3 immunisation coverage",
+                "% of one-year-olds who received three doses")
+```
+Zambia's DTP3 coverage fluctuated between roughly 78% and 95% over the period and stood at 91% in 2025, among the higher-performing countries in the group. Mozambique experienced a sharp fall in coverage around the COVID-19 period, while Angola remained the lowest throughout.
+:::
+
+::: {.card title="Stunting"}
+```{r}
+highlight_chart(who, "stunting", "Stunting among children under five",
+                "% of children under five who are stunted")
+```
+Stunting among Zambian children under five declined from about 52% in 2000 to 32% in 2024, but progress has stalled since around 2021. Zambia remains in the upper half of the group, and these figures are model-based estimates, so year-to-year changes should be interpreted with caution.
+:::
+
+# Financing
+
+## Row
+
+```{r}
+#| title: External funding share in the latest year
+bar_latest(who, "ext_share",
+           title   = "External funding as a share of health spending",
+           x_label = "% of current health expenditure from external sources")
+```
+
+::: {.card title="Reading the financing data"}
+In 2023, external sources funded 48% of Zambia's current health expenditure, the third-highest share among the nine countries after Malawi (66%) and Mozambique (58%). The group divides sharply: five countries relied on external sources for 39–66% of health spending, while the four countries with the lowest shares (Namibia, Angola, Botswana and South Africa) relied on them for 11% or less.
+
+These figures predate the 2025 reductions in donor funding, so they show how exposed each health system was going into those cuts, not the effect of the cuts themselves. External funding includes all international sources, not only US government support.
+
+Health spending comes from three broad sources: government, external donors and private sources (mostly households paying out of pocket). The external and government shares therefore need not mirror each other. Zimbabwe's financing data begin in 2010.
+:::
+
+## Row {.tabset}
+
+::: {.card title="External share over time"}
+```{r}
+highlight_chart(who, "ext_share", "External funding share",
+                "% of current health expenditure from external sources")
+```
+Zambia's reliance on external funding rose sharply in the early 2000s, from 6% of health spending in 2000 to 31% by 2002, a period that coincides with the launch of major global health initiatives such as the Global Fund and PEPFAR. Since then it has fluctuated between roughly 31% and 58%, standing at 48% in 2023. The year-to-year swings suggest these estimates are volatile, so the overall level is more informative than any single year.
+:::
+:::
+
+::: {.card title="Government share over time"}
+```{r}
+highlight_chart(who, "gov_share", "Government funding share",
+                "% of current health expenditure from government sources")
+```
+:::
+
+::: {.card title="Spending per person"}
+```{r}
+highlight_chart(who, "che_pc", "Current health expenditure per person",
+                "US$ per person (current prices)")
+```
+Spending is shown in current US dollars, so it is not adjusted for inflation and is affected by exchange rates. Where a currency weakened against the dollar, spending measured in dollars can fall even if spending in local currency did not.
+:::
+
+# Connection
+
+## Row
+
+```{r}
+#| title: Do the countries with the largest gains depend most on donors?
+scatter_progress(who)
+```
+
+::: {.card title="How to read this chart"}
+::: {.card title="What this shows, and what it does not"}
+Each point is one country: its reduction in under-five mortality between 2000 and 2024, plotted against the external share of its health spending in 2023.
+
+**The pattern is mixed.** Most of the highly donor-dependent countries, including Zambia, achieved large reductions, but so did Angola, one of the least dependent, while Zimbabwe, one of the most dependent, made the smallest gains.
+
+**This chart cannot show that donor funding caused the improvements.** The donor-dependent countries also started with much higher child mortality, leaving more room to fall. Dependence is measured in a single year (2023), not over the period when the gains were made, and a funding share is not the same as the amount of funding.
+
+**What it does show is where the risk lies.** Several of the countries that made the largest gains since 2000, Zambia among them, entered the 2025 funding reductions with roughly 40–66% of their health spending coming from external sources. If that funding is not replaced, these are the gains most exposed.
+
+A stronger test of whether donor funding drove these improvements would need external funding per person over the whole period, more countries, and adjustment for starting mortality levels.
+:::
+:::
+
+# About
+
+::: {.card title="Data and methods"}
+**Source.** All data come from the World Health Organization's Global Health Observatory (GHO), downloaded through its public OData API:
+
+| Indicator | GHO code |
+|---|---|
+| Under-five mortality rate | MDG_0000000007 |
+| Maternal mortality ratio | MDG_0000000026 |
+| HIV prevalence, adults 15–49 | MDG_0000000029 |
+| DTP3 immunisation coverage | WHS4_100 |
+| Stunting prevalence, under five (model-based) | NUTSTUNTINGPREV |
+| Current health expenditure per capita (US$) | GHED_CHE_pc_US_SHA2011 |
+| External share of current health expenditure | GHED_EXTCHE_SHA2011 |
+| Government share of current health expenditure | GHED_GGHE-DCHE_SHA2011 |
+
+**Processing.** Where indicators were broken down by sex or wealth quintile, the totals (both sexes, whole population) were kept. Data were restricted to 2000 onwards. Coverage was verified: no duplicate country-year records, and no gaps within each country's series.
+
+**Code.** The full analysis is reproducible from the GitHub repository linked at the top of this page.
+:::
+
+::: {.card title="Limitations"}
+- Most outcome indicators are **modelled estimates** produced by inter-agency groups and revised as models are updated.
+- **Latest years differ by indicator:** 2025 for HIV and DTP3, 2024 for under-five mortality and stunting, 2023 for maternal mortality and financing.
+- **Financing data predate the 2025 funding cuts** and show exposure, not impact.
+- **Zimbabwe's financing data begin in 2010.**
+- The **sharp rise for Malawi in 2001** appears in the official UN IGME estimates; its cause is not documented here.
+- **HIV prevalence** reflects both new infections and survival on treatment.
+- **Spending per person** is in current US dollars and is affected by exchange rates.
+- The **connection chart is descriptive**; nine countries cannot support causal conclusions.
+- WHO has announced that the GHO OData API will be replaced, so the download code may need updating in future.
+:::

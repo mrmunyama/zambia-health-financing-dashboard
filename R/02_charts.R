@@ -23,6 +23,9 @@ ggplot(u5mr, aes(x = year, y = value, colour = iso3)) +
 others <- filter(u5mr, iso3 != "ZMB")   # every country except Zambia
 zambia <- filter(u5mr, iso3 == "ZMB")   # only Zambia
 
+
+library(ggrepel)
+
 ggplot() +
   geom_line(data = others,
             aes(x = year, y = value, group = iso3),
@@ -115,3 +118,31 @@ filter(who, iso3 == "ZMB",
        indicator %in% c("hiv_prev", "dtp3", "stunting", "mmr"),
        year %in% c(2000, 2023, 2024, 2025))
 
+
+
+##FINANCIAL CHARTS
+ext        <- filter(who, indicator == "ext_share")
+ext_latest <- filter(ext, year == max(year))
+
+ggplot(ext_latest, aes(x = value, y = iso3)) +
+  geom_col()
+
+ggplot(ext_latest, aes(x = value, y = reorder(iso3, value),
+                       fill = iso3 == "ZMB")) +
+  geom_col() +
+  scale_fill_manual(values = c("TRUE" = "#1b6ca8", "FALSE" = "grey75"),
+                    guide = "none")
+
+ggplot(ext_latest, aes(x = value, y = reorder(iso3, value),
+                       fill = iso3 == "ZMB")) +
+  geom_col() +
+  geom_text(aes(label = paste0(round(value), "%")),
+            hjust = -0.2, size = 3.5) +
+  scale_fill_manual(values = c("TRUE" = "#1b6ca8", "FALSE" = "grey75"),
+                    guide = "none") +
+  scale_x_continuous(limits = c(0, max(ext_latest$value) * 1.15)) +
+  labs(title    = "External funding as a share of health spending, 2023",
+       subtitle = "Zambia (blue) compared with eight SADC countries (grey)",
+       x        = "% of current health expenditure from external sources",
+       y        = NULL) +
+  theme_minimal()
